@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Hook pre-commit contra vazamento de dados do vault. Bloqueia o commit se algum arquivo staged:
+#   1. contiver (no conteúdo ou no caminho) um termo da denylist privada — $GIT_DIR/info/denylist,
+#      um termo por linha, sem diferenciar maiúsculas; linhas vazias e iniciadas por # são ignoradas;
+#   2. estiver fora da lista branca do .gitignore (adicionado com `git add -f`).
+# O diretório .git nunca é versionado, então a denylist não sai da máquina.
+# Instalar: cp scripts/git-hooks/pre-commit "$(git rev-parse --git-dir)/hooks/" && chmod +x "$_/pre-commit"
+
+denylist="$(git rev-parse --git-dir)/info/denylist"
+if [ ! -s "$denylist" ]; then
+  echo "pre-commit: denylist ausente ou vazia ($denylist) — crie-a antes de commitar." >&2
+  exit 1
+fi
+
+termos=$(mktemp)
+trap 'rm -f "$termos"' EXIT
+grep -v -e '^[[:space:]]*$' -e '^#' "$denylist" > "$termos"
+
+bloqueado=0
+while IFS= read -r -d '' arquivo; do
+  if git check-ignore -q --no-index -- "$arquivo"; then
+    echo "pre-commit: '$arquivo' está fora da lista branca do .gitignore (git add -f?)" >&2
+    bloqueado=1
+  fi
+  if printf '%s\n' "$arquivo" | grep -q -i -F -f "$termos"; then
+    echo "pre-commit: o caminho '$arquivo' contém termo da denylist" >&2
+    bloqueado=1
+  fi
+  achados=$(git show ":$arquivo" | grep -n -i -F -f "$termos")
+  if [ -n "$achados" ]; then
+    echo "pre-commit: '$arquivo' contém termo da denylist:" >&2
+    printf '%s\n' "$achados" | sed 's/^/    /' >&2
+    bloqueado=1
+  fi
+done < <(git diff --cached --name-only -z --diff-filter=ACMR)
+
+if [ "$bloqueado" -ne 0 ]; then
+  echo "pre-commit: commit bloqueado." >&2
+  exit 1
+fi

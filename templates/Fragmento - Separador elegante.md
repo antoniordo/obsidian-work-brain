@@ -1,0 +1,1 @@
+<hr  title="Separador Elegante" style="border:none; height:3px; background:linear-gradient(to right, #666, #ddd, #666);">

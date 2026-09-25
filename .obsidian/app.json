@@ -1,0 +1,25 @@
+{
+  "newFileLocation": "folder",
+  "newFileFolderPath": "Inbox",
+  "alwaysUpdateLinks": true,
+  "pdfExportSettings": {
+    "includeName": true,
+    "pageSize": "A4",
+    "landscape": false,
+    "margin": "0",
+    "downscalePercent": 70
+  },
+  "strictLineBreaks": true,
+  "readableLineLength": false,
+  "showInlineTitle": true,
+  "attachmentFolderPath": "./attachments",
+  "focusNewTab": false,
+  "rightToLeft": false,
+  "foldIndent": true,
+  "foldHeading": true,
+  "showLineNumber": false,
+  "userIgnoreFilters": [
+    "Arquivo/",
+    "Lixeira/"
+  ]
+}

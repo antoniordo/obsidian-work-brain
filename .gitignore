@@ -1,0 +1,92 @@
+# Lista branca: ignora tudo na raiz e libera só o que está listado com "!".
+# Nota nova no vault não entra no git nem por acidente.
+/*
+
+# Especificação e modelos da configuração local
+!/.gitignore
+!/AGENTS.md
+!/CLAUDE.md
+!/AGENTS.local.example.md
+!/Configuração do Vault.example.md
+!/README.md
+!/📌 TODOs.md
+
+# Documentação, scripts e templates
+!/docs/
+!/scripts/
+!/templates/
+# Templates com dados pessoais: listar em .git/info/exclude (privado), não aqui
+
+# Claude Code: skills e permissões compartilhadas (settings.local.json fica fora)
+!/.claude/
+/.claude/*
+!/.claude/settings.json
+!/.claude/skills/
+__pycache__/
+
+# Codex: mesmas skills, ponteiros para .claude/skills/ (ver AGENTS.md)
+# termy-obsidian-context fica fora — gerado localmente pela Termy
+!/.agents/
+/.agents/*
+!/.agents/skills/
+/.agents/skills/*
+!/.agents/skills/atas-publicar/
+!/.agents/skills/atas-relatorio-horas/
+!/.agents/skills/gitlab-assist/
+!/.agents/skills/importar-issue-gitlab/
+!/.agents/skills/processar-inbox/
+
+# Obsidian: só configuração, sem estado (workspace, bookmarks, graph) nem código de plugins
+!/.obsidian/
+/.obsidian/*
+!/.obsidian/app.json
+!/.obsidian/appearance.json
+!/.obsidian/core-plugins.json
+!/.obsidian/community-plugins.json
+!/.obsidian/daily-notes.json
+!/.obsidian/templates.json
+!/.obsidian/types.json
+!/.obsidian/hotkeys.json
+!/.obsidian/plugins/
+/.obsidian/plugins/*
+!/.obsidian/plugins/templater-obsidian/
+/.obsidian/plugins/templater-obsidian/*
+!/.obsidian/plugins/templater-obsidian/data.json
+
+# Estrutura de pastas (vazias, só com .gitkeep)
+!/Atas de Trabalho/
+/Atas de Trabalho/*
+!/Atas de Trabalho/.gitkeep
+!/Daily/
+/Daily/*
+!/Daily/.gitkeep
+!/Inbox/
+/Inbox/*
+!/Inbox/.gitkeep
+!/Projetos/
+/Projetos/*
+!/Projetos/.gitkeep
+!/TODOs/
+/TODOs/*
+!/TODOs/.gitkeep
+!/Arquivo/
+/Arquivo/*
+!/Arquivo/Material-Fonte-Atas-Trabalho/
+/Arquivo/Material-Fonte-Atas-Trabalho/*
+!/Arquivo/Material-Fonte-Atas-Trabalho/.gitkeep
+!/Recursos/
+/Recursos/*
+!/Recursos/Pessoas/
+/Recursos/Pessoas/*
+!/Recursos/Pessoas/.gitkeep
+!/Recursos/Entidades/
+/Recursos/Entidades/*
+!/Recursos/Entidades/Empresas/
+/Recursos/Entidades/Empresas/*
+!/Recursos/Entidades/Empresas/.gitkeep
+!/Recursos/Ideias/
+/Recursos/Ideias/*
+!/Recursos/Ideias/.gitkeep
+!/Recursos/issues-gitlab/
+/Recursos/issues-gitlab/*
+!/Recursos/issues-gitlab/.gitkeep
