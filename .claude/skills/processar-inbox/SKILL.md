@@ -12,7 +12,7 @@ Skill para triar a pasta `Inbox` do vault: transformar rascunhos em atas formais
 
 A Inbox é o ponto de entrada de tudo. Cada nota segue um de dois fluxos:
 
-- **Fluxo A — rascunhos de ata** (`ATA -*`): geram uma ata nova, arquivam o material fonte e a nota original é excluída. Ver seção 2.
+- **Fluxo A — rascunhos de ata** (`ATA -*`): geram uma ata nova e um slide de resumo, arquivam o material fonte e a nota original é excluída. Ver seção 2.
 - **Fluxo B — notas já estruturadas** (pessoas, empresas, atas prontas, issues…): são revisadas e movidas para a pasta correta, sem regeneração de conteúdo. Ver seção 3.
 
 ---
@@ -94,7 +94,7 @@ Registrar a nota na lista de "pendências" para o resumo final. Avançar para a 
 
 ### 2c. Verificar subtópico de instruções
 
-Se a nota contiver o subtópico `## Instruções para a IA de atas` (ou variação), **ler seu conteúdo como contexto adicional**, mas **não incluí-lo na ata final** (no material fonte do passo 2h ele é preservado).
+Se a nota contiver o subtópico `## Instruções para a IA de atas` (ou variação), **ler seu conteúdo como contexto adicional**, mas **não incluí-lo na ata final** (no material fonte do passo 2i ele é preservado).
 
 Instruções nesse subtópico podem conter:
 - Descrições adicionais de contexto
@@ -176,13 +176,98 @@ Não repetir data, período ou participantes.}
 Exibir a ata gerada ao usuário e perguntar: **"A ata está correta? (aprovar / editar / refazer)"**
 - `editar` — aguardar as correções do usuário e aplicar
 - `refazer` — aguardar nova instrução e regerar
+- `aprovar` — continua para o slide
+
+### 2g. Gerar o slide de resumo
+
+Com a ata aprovada, gerar um slide em PNG (1920×1080) que resume a ata para ser mostrado na
+reunião diária. É um **resumo visual em formato de relatório**: blocos temáticos com tópicos
+curtos, não um roteiro de fala. O estilo é neutro (fundo cinza-claro, cards brancos), para ficar
+bem tanto no tema claro quanto no escuro do Obsidian.
+
+**Fonte do conteúdo:** só a ata aprovada, nunca a nota da Inbox nem dedução. Vale a regra 7 do
+`AGENTS.md`: nada que não esteja na ata.
+- **Não entra:** callouts `[!NOTE] Interno {EMPRESA}`, caminhos locais, credenciais, IPs e o
+  conteúdo de notas protegidas (`!`).
+- **Números:** só os que aparecem na ata. Uma contagem derivada (ex.: "3 MRs integrados") só se
+  for trivial de conferir, e deve ser avisada ao usuário.
+- **Selo de status:** só quando a ata deixa o estado claro (ex.: issue encerrada → `ok`;
+  próximos passos em aberto, à espera de terceiros ou reunião sem decisão → `warn`). Na dúvida,
+  omitir o selo.
+- **Próximos passos e pendências:** se a ata os tiver, precisam aparecer no slide.
+
+**Escolher o modelo** em `.claude/skills/processar-inbox/assets/`:
+
+| Modelo | Quando usar | Estrutura |
+|---|---|---|
+| `slide-etapas.html` | Entrega feita em sequência (correção, implantação, migração) | 3 ou 4 etapas com setas + faixa "Resultado" (2 a 4 números) e card âmbar "Atenção/Pendente" |
+| `slide-topicos.html` | Reunião, alinhamento, análise | 3 cards de tópicos + card largo (Próximos passos/Propostas/Decisões) + card âmbar (Em aberto/Atenção/Marco) |
+
+**Regras de redação:**
+- Título: o título da ata, encurtado se passar de duas linhas.
+- Subtítulo: uma frase tirada do `## Resumo Executivo`.
+- Cada card: um título de 1 a 3 palavras e **no máximo 3 tópicos**, de até ~15 palavras, com o
+  termo-chave em `<b>`. Detalhe técnico (hash de commit, digest, número de build, caminho) só
+  se for o ponto central do tópico.
+- Rodapé: participantes pelo apelido à esquerda; prefixo e issue/projeto à direita.
+
+**Gerar o PNG:**
+1. Copiar o modelo escolhido para uma pasta temporária **fora do vault** e preencher os `{{...}}`.
+   Manter `{{CSS}}` como está, porque o script injeta o `assets/slide.css` ali.
+2. Renderizar direto na pasta de anexos da ata (`attachmentFolderPath` do vault: `./attachments`):
+
+```bash
+python .claude/skills/processar-inbox/scripts/render_slide.py "{HTML_TEMPORARIO}" "Atas de Trabalho/{ANO}/attachments/Slide - {NOME_DA_ATA}.png"
+```
+
+> No Windows o comando é `python` (o `python3` não existe). O script procura Edge ou Chrome,
+> usa um perfil temporário, espera o PNG ser gravado e encerra o navegador. Sai com código 1 se
+> o PNG não for gerado.
+
+3. Ver o PNG (ler a imagem) antes de mostrar ao usuário: texto cortado, card transbordando ou
+   muito vazio → ajustar o HTML e renderizar de novo.
+4. Abrir o PNG no visualizador padrão para o usuário conferir:
+
+```powershell
+Invoke-Item "Atas de Trabalho/{ANO}/attachments/Slide - {NOME_DA_ATA}.png"
+```
+
+Apontar o que foi interpretação (selo de status, contagens derivadas, títulos dos cards) e
+perguntar: **"O slide está correto? (aprovar / editar / refazer / pular)"**
+- `editar` — aplicar as correções, renderizar e mostrar de novo
+- `refazer` — trocar de modelo ou reorganizar os blocos
+- `pular` — apagar o PNG e salvar a ata sem o slide no corpo
 - `aprovar` — continua para salvar
 
-### 2g. Salvar a ata no vault
+Apagar o HTML temporário depois de aprovar ou pular.
+
+### 2h. Salvar a ata no vault
 
 Montar o nome do arquivo: `{PREFIXO}-{YYYY-MM-DD} - {Período} - {Título}.md`
 
 Montar o frontmatter conforme o prefixo (ver CLAUDE.md — seção "Frontmatter das Atas").
+
+Se o slide foi aprovado no passo 2g, embuti-lo no corpo, logo depois do parágrafo do
+`## Resumo Executivo` e antes da seção seguinte, dentro de um callout **recolhido** (o `-` depois
+do tipo), que se expande com um clique:
+
+```markdown
+## Resumo Executivo
+{texto do resumo}
+
+> [!note]- Slide de resumo
+>
+> ![[Slide - {NOME_DA_ATA}.png]]
+
+## {Próxima seção}
+```
+
+> A linha `>` vazia entre o título e a imagem é obrigatória: fora do Obsidian (no GitLab, por
+> exemplo) o callout vira uma citação comum, e sem ela o título "Slide de resumo" fica no mesmo
+> parágrafo da imagem.
+
+> Por estar no corpo, o slide é publicado no GitLab junto com a ata: o `atas-publicar` envia as
+> imagens embutidas com `![[...]]`. É intencional, porque o slide faz parte do registro.
 
 ```bash
 cat > "Atas de Trabalho/{ANO}/{NOME_DO_ARQUIVO}.md" <<'EOF'
@@ -198,7 +283,7 @@ Abrir a nota no Obsidian:
 obsidian.exe open "path=Atas de Trabalho/{ANO}/{NOME_DO_ARQUIVO}" "vault={VAULT}" 2>&1 | grep -v "Loading updated\|installer is out\|download"
 ```
 
-### 2h. Arquivar o material fonte
+### 2i. Arquivar o material fonte
 
 Criar uma nota de arquivo com o conteúdo original usado na geração (nota Inbox + transcrições, se houver), **preservando o subtópico `## Instruções para a IA de atas` na íntegra**:
 
@@ -227,9 +312,9 @@ cat > "Arquivo/Material-Fonte-Atas-Trabalho/MF - {NOME_DA_NOTA_INBOX}.md" <<'EOF
 EOF
 ```
 
-> Gravar direto no disco pelo mesmo motivo do passo 2g — o conteúdo original pode conter aspas duplas.
+> Gravar direto no disco pelo mesmo motivo do passo 2h — o conteúdo original pode conter aspas duplas.
 
-### 2i. Excluir a nota da Inbox
+### 2j. Excluir a nota da Inbox
 
 Após arquivar o material, excluir a nota original automaticamente:
 
@@ -313,7 +398,7 @@ cat > "Inbox/{NOME_DO_ARQUIVO}.md" <<'EOF'
 EOF
 ```
 
-> Mesmo motivo do passo 2g: `obsidian.exe create` falha silenciosamente com aspas duplas no conteúdo.
+> Mesmo motivo do passo 2h: `obsidian.exe create` falha silenciosamente com aspas duplas no conteúdo.
 
 ### 3g. Mover para o destino
 
@@ -334,6 +419,7 @@ Ao concluir todas as notas, exibir:
 ```
 Processamento concluído.
 - Atas criadas (Fluxo A): {N}
+- Slides gerados: {N} — atas sem slide (pulado ou falha): {LISTA DE NOMES}
 - Notas movidas (Fluxo B): {N} — {tipo → destino, por nota}
 - Notas corrigidas antes de mover: {LISTA DE NOMES}
 - Notas puladas (escolha do usuário): {N}

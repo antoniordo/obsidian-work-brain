@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!-- Modelo "etapas": entregas feitas em sequência. Substituir os {{...}}; {{CSS}} é preenchido pelo render_slide.py. -->
+<html lang="pt-BR"><head><meta charset="utf-8"><style>{{CSS}}</style></head>
+<body>
+<header>
+  <div class="meta">
+    <span class="chip">{{DD/MM/YYYY}} · {{Período}} · {{duração}}</span>
+    <span class="chip">Issue #{{N}}</span>                 <!-- omitir se não houver issue -->
+    <span class="chip ok">✔ {{Status}}</span>             <!-- ok = concluído; warn = em andamento/aguardando; omitir se a ata não indicar -->
+  </div>
+  <h1>{{Título da ata}}</h1>
+  <div class="sub">{{Uma frase tirada do Resumo Executivo}}</div>
+</header>
+<main class="etapas">
+  <!-- 4 etapas, na ordem em que aconteceram (com 3 etapas, trocar repeat(4) por repeat(3) e span 4 por span 3 num <style> local) -->
+  <div class="card step">
+    <h2><span class="num">1</span>{{Etapa}}</h2>
+    <ul><li>{{fato curto, com o <b>termo-chave</b> em negrito}}</li></ul>
+  </div>
+  <div class="card step">
+    <h2><span class="num">2</span>{{Etapa}}</h2>
+    <ul><li>{{fato curto}}</li></ul>
+  </div>
+  <div class="card step">
+    <h2><span class="num">3</span>{{Etapa}}</h2>
+    <ul><li>{{fato curto}}</li></ul>
+  </div>
+  <div class="card step">
+    <h2><span class="num">4</span>{{Etapa}}</h2>
+    <ul><li>{{fato curto}}</li></ul>
+  </div>
+  <div class="result">
+    <div class="card">
+      <h2>{{Resultado | Andamento}}</h2>
+      <div class="kpis">
+        <div class="kpi"><div class="big ok">{{número}}</div><div class="label">{{o que mede}}</div></div>
+        <div class="kpi"><div class="big">{{número}}</div><div class="label">{{o que mede}}</div></div>
+      </div>
+    </div>
+    <div class="card amber" style="flex:.85">
+      <h2>{{Atenção | Pendente}}</h2>
+      <ul><li>{{pendência, risco ou próximo passo}}</li></ul>
+    </div>
+  </div>
+</main>
+<footer><span>{{Participantes}}</span><span>{{PREFIXO}} · Issue #{{N}} · {{título curto da issue}}</span></footer>
+</body></html>

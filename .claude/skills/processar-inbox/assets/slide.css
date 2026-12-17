@@ -1,0 +1,50 @@
+/* Slide de resumo da ata — estilo neutro (fica bem em tema claro e escuro). 1920×1080. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { width: 1920px; height: 1080px; background: transparent; }
+body {
+  width: 1920px; height: 1080px; overflow: hidden;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #f3f3f1; color: #2a2d31;
+  border-radius: 32px; border: 2px solid #d9d9d5;
+  display: flex; flex-direction: column;
+}
+
+/* Cabeçalho */
+header { padding: 48px 72px 8px; }
+.meta { display: flex; gap: 14px; align-items: center; font-size: 23px; }
+.chip { border: 2px solid #c9cac6; color: #4b5057; border-radius: 999px; padding: 4px 18px; font-weight: 600; background: #fff; }
+.chip.ok { border-color: #5c8a6e; color: #3f6b51; }
+.chip.warn { border-color: #b08a4a; color: #7f5f28; }
+h1 { font-size: 54px; font-weight: 700; margin-top: 20px; line-height: 1.15; color: #1f2226; }
+.sub { font-size: 27px; color: #5b6068; margin-top: 12px; line-height: 1.35; padding-bottom: 26px; border-bottom: 2px solid #e0e0dc; }
+
+/* Corpo */
+main { flex: 1; padding: 30px 72px 0; display: grid; gap: 26px; }
+.card { background: #fff; border-radius: 18px; padding: 26px 30px; border: 1.5px solid #e2e2de; }
+.card h2 { font-size: 29px; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; color: #1f2226; }
+.card ul { list-style: none; }
+.card li { font-size: 24px; line-height: 1.35; padding-left: 24px; position: relative; margin-bottom: 10px; color: #3a3e44; }
+.card li::before { content: ""; position: absolute; left: 3px; top: 14px; width: 8px; height: 8px; border-radius: 50%; background: #9a9ea5; }
+.num { font-size: 21px; font-weight: 700; color: #fff; background: #4a5059; width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.amber { border-left: 6px solid #c9a56a; } .amber .num { background: #a88443; }
+code { font-family: Consolas, monospace; background: #efefec; color: #3a3e44; border-radius: 6px; padding: 1px 8px; font-size: .9em; white-space: nowrap; }
+b { color: #1f2226; }
+
+/* Layout "tópicos" (reunião): 3 cards em cima; card largo + card lateral embaixo */
+main.topicos { grid-template-columns: 1fr 1fr 1fr; grid-template-rows: auto auto; }
+.wide { grid-column: span 2; }
+.marco { font-size: 64px; font-weight: 800; color: #3a3e44; line-height: 1; margin: 6px 0 12px; }
+
+/* Layout "etapas" (entrega): 4 etapas com setas; faixa de resultado + atenção embaixo */
+main.etapas { grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr auto; }
+.step { position: relative; }
+.step:not(:nth-child(4))::after { content: "➜"; position: absolute; right: -24px; top: 26px; font-size: 26px; color: #b0b3b8; }
+.result { grid-column: span 4; display: flex; gap: 26px; }
+.result .card { flex: 1; }
+.kpis { display: flex; gap: 44px; }
+.big { font-size: 62px; font-weight: 800; color: #3a3e44; line-height: 1; }
+.big.ok { color: #3f6b51; }
+.kpi .label { font-size: 21px; color: #757a81; margin-top: 6px; }
+
+/* Rodapé */
+footer { padding: 20px 72px 28px; font-size: 20px; color: #85898f; display: flex; justify-content: space-between; }

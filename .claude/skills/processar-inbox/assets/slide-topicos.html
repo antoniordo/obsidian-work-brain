@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!-- Modelo "tópicos": reuniões e alinhamentos. Substituir os {{...}}; {{CSS}} é preenchido pelo render_slide.py. -->
+<html lang="pt-BR"><head><meta charset="utf-8"><style>{{CSS}}</style></head>
+<body>
+<header>
+  <div class="meta">
+    <span class="chip">{{DD/MM/YYYY}} · {{Período}} · {{duração}}</span>
+    <span class="chip">Issue #{{N}}</span>                 <!-- omitir se não houver issue -->
+    <span class="chip warn">{{Status}}</span>             <!-- ok = concluído; warn = em andamento/em aberto; omitir se a ata não indicar -->
+  </div>
+  <h1>{{Título da ata}}</h1>
+  <div class="sub">{{Uma frase tirada do Resumo Executivo}}</div>
+</header>
+<main class="topicos">
+  <div class="card">
+    <h2><span class="num">1</span>{{Tópico}}</h2>
+    <ul>
+      <li>{{fato curto, com o <b>termo-chave</b> em negrito}}</li>
+      <li>{{fato curto}}</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2><span class="num">2</span>{{Tópico}}</h2>
+    <ul><li>{{fato curto}}</li></ul>
+  </div>
+  <div class="card">
+    <h2><span class="num">3</span>{{Tópico}}</h2>
+    <ul><li>{{fato curto}}</li></ul>
+  </div>
+  <div class="card wide">
+    <h2><span class="num">4</span>{{Próximos passos | Propostas | Decisões}}</h2>
+    <ul><li>{{fato curto}}</li></ul>
+  </div>
+  <div class="card amber">
+    <h2>{{Em aberto | Atenção | Marco}}</h2>
+    <!-- Marco com data: <div class="marco">{{DD/MM}}</div> -->
+    <ul><li>{{pendência ou ponto em aberto}}</li></ul>
+  </div>
+</main>
+<footer><span>Participantes: {{apelidos}}</span><span>{{PREFIXO}} · {{contexto: issue, projeto ou ilha}}</span></footer>
+</body></html>
