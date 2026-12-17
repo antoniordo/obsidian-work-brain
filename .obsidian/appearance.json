@@ -1,10 +1,10 @@
 {
   "accentColor": "#0058ab",
-  "baseFontSize": 16,
+  "baseFontSize": 17,
   "baseFontSizeAction": true,
   "monospaceFontFamily": "ZedMono Nerd Font Mono",
   "showRibbon": true,
-  "theme": "moonstone",
+  "theme": "system",
   "enabledCssSnippets": [
     "dashboard",
     "dashboard-ReadLineLength"
