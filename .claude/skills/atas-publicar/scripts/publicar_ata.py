@@ -99,14 +99,6 @@ def extract_issue_title(issue_field: str) -> str:
     return re.sub(r'^\[\[(.+)\]\]$', r'\1', issue_field.strip().strip('"'))
 
 
-def get_gitlab_token() -> str:
-    result = subprocess.run(
-        ["glab", "config", "get", "token", "--host", GITLAB_HOST],
-        capture_output=True, text=True
-    )
-    return result.stdout.strip()
-
-
 def get_project_id(repo: str) -> str:
     encoded = repo.replace("/", "%2F")
     result = subprocess.run(
@@ -173,16 +165,14 @@ def upload_images(ata_raw_path: str, repo: str) -> str:
         return ""
     image_map_path = tempfile.mktemp(suffix=".json", prefix="image_map_")
     project_id = get_project_id(repo)
-    token = get_gitlab_token()
     result = subprocess.run(
         [
             sys.executable,
             str(SCRIPT_DIR / "gitlab_upload_images.py"),
             ata_raw_path,
             VAULT_PATH,
-            f"https://{GITLAB_HOST}",
+            GITLAB_HOST,
             project_id,
-            token,
             image_map_path,
         ],
         capture_output=False,
@@ -201,6 +191,23 @@ def upload_images(ata_raw_path: str, repo: str) -> str:
 def publish_note(numero: str, repo: str, note_path: str) -> str:
     """Publica o comentário e retorna a URL do note."""
     note_content = Path(note_path).read_text(encoding="utf-8")
+    if len(note_content) > 30000:
+        # Linha de comando do Windows tem limite (~32k caracteres): envia o
+        # corpo por arquivo, direto pela API de notas.
+        from urllib.parse import quote
+        endpoint = f"projects/{quote(repo, safe='')}/issues/{numero}/notes"
+        result = subprocess.run(
+            ["glab", "api", "--hostname", GITLAB_HOST, "--method", "POST",
+             endpoint, "--field", f"body=@{note_path}"],
+            capture_output=True, text=True, encoding="utf-8"
+        )
+        if result.returncode != 0:
+            abort(f"Falha ao publicar: {result.stderr.strip() or result.stdout.strip()}")
+        try:
+            note_id = json.loads(result.stdout)["id"]
+        except (ValueError, KeyError):
+            abort(f"Comentário possivelmente publicado, mas resposta inesperada:\n{result.stdout}")
+        return f"https://{GITLAB_HOST}/{repo}/-/issues/{numero}#note_{note_id}"
     result = subprocess.run(
         ["glab", "issue", "note", numero, "--repo", repo, "--message", note_content],
         capture_output=True, text=True
@@ -288,6 +295,9 @@ def dry_run(ata_path: str) -> None:
 
 def main() -> None:
     global GITLAB_HOST
+    # No Windows a saída redirecionada é cp1252, que não tem o "→" do format_ata.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     args = sys.argv[1:]
     if not args:
         print(__doc__)

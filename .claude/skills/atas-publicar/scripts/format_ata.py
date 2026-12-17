@@ -11,11 +11,13 @@ Transformações aplicadas:
 4. [[@alias]]  → @alias
 5. [[Título|Alias]] → Alias
 6. [[Título]]  → Título
+0. [[Ata publicada]] (link_nota preenchido) → [texto](url do GitLab), antes das demais
 """
 
 import sys
 import re
 import json
+from pathlib import Path
 
 
 def remove_frontmatter(content: str) -> str:
@@ -28,13 +30,51 @@ def remove_frontmatter(content: str) -> str:
     return stripped[end + 4:].lstrip('\n')
 
 
+def remove_internal_callouts(content: str) -> str:
+    # Callouts "> [!NOTE] Interno <empresa>" são reservados ao vault e não vão para o GitLab.
+    # O bloco vai do cabeçalho até a última linha consecutiva iniciada por ">".
+    out, skipping = [], False
+    for line in content.split('\n'):
+        if re.match(r'^>\s*\[!note\][-+]?\s*interno\b', line, re.IGNORECASE):
+            skipping = True
+            continue
+        if skipping and line.startswith('>'):
+            continue
+        skipping = False
+        out.append(line)
+    return '\n'.join(out)
+
+
+def published_link(target: str) -> str:
+    # link_nota da ata citada em Atas de Trabalho/ (relativo à raiz do vault), ou ''
+    for path in Path('Atas de Trabalho').glob(f'**/{target}.md'):
+        m = re.search(r'^link_nota:\s*"?([^"\n]*)"?\s*$', path.read_text(encoding='utf-8'), re.MULTILINE)
+        if m and m.group(1).strip():
+            return m.group(1).strip()
+    return ''
+
+
+def link_published_notes(content: str) -> str:
+    # [[Ata publicada#Seção|Alias]] → [Alias](url do comentário no GitLab)
+    def replace(m: re.Match) -> str:
+        target, anchor, alias = m.group(1), m.group(2), m.group(3)
+        url = published_link(target)
+        if not url:
+            return m.group(0)
+        return f'[{alias or target}]({url})'
+
+    return re.sub(r'(?<!!)\[\[([^\]|#]+)(?:#([^\]|]+))?(?:\|([^\]]+))?\]\]', replace, content)
+
+
 def convert_wikilinks(content: str, image_map: dict[str, str]) -> str:
+    content = link_published_notes(content)
     # Imagens: ![[filename]] → link GitLab se disponível, senão placeholder
     def replace_image(m: re.Match) -> str:
         ref = m.group(1)
         return image_map.get(ref, '_(imagem disponível na ata do Obsidian)_')
 
-    content = re.sub(r'!\[\[([^\]]+)\]\]', replace_image, content)
+    # Mesmo padrão do gitlab_upload_images.py: aceita colchetes no nome do arquivo
+    content = re.sub(r'!\[\[([^\n]+?)\]\](?!\])', replace_image, content)
     # Menções: [[@alias]] → @alias
     content = re.sub(r'\[\[@([^\]|]+)\]\]', r'@\1', content)
     # Wikilinks com alias: [[Título|Alias]] → Alias
@@ -72,6 +112,7 @@ def format_ata(
     with open(input_path, 'r', encoding='utf-8') as f:
         content = f.read()
     content = remove_frontmatter(content)
+    content = remove_internal_callouts(content)
     content = convert_wikilinks(content, image_map)
     content = content.rstrip('\n') + '\n'
     if nota_name:
@@ -82,6 +123,9 @@ def format_ata(
 
 
 if __name__ == '__main__':
+    # No Windows a saída redirecionada é cp1252, que não tem o "→".
+    sys.stdout.reconfigure(encoding='utf-8')
+    sys.stderr.reconfigure(encoding='utf-8')
     if len(sys.argv) not in (3, 4, 5, 6):
         print(
             "Uso: python3 format_ata.py <input_file> <output_file> [nome_da_ata] [publicador] [image_map_file]",
