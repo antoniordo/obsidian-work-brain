@@ -48,3 +48,11 @@ segue o modelo "empresa".
 ## Colaboradores frequentes (atas-relatorio-horas)
 
 `[[Beltrano da Silva|Beltrano]]`, `[[Ciclano Souza]]`.
+
+## Tenants do Teams (teams-assist)
+
+| Tenant | Como reconhecer (organização no menu da conta) | Endereço | Pasta de transcrições |
+|---|---|---|---|
+| `empresa-x` | Empresa X | `https://teams.microsoft.com` | `Recursos/Empresa X/Transcrições` |
+| `cliente-x` | Cliente X | `https://teams.microsoft.com` | `Recursos/Cliente X/Transcrições` |
+| *(geral)* | escopo não determinado | — | `Recursos/Transcrições` |

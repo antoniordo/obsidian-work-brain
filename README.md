@@ -97,6 +97,7 @@ Nome e caminho do vault vêm do `AGENTS.local.md` (marcadores `{VAULT}` e `{VAUL
 | `atas-relatorio-horas` | Relatório de horas por participante a partir das atas de uma data |
 | `importar-issue-gitlab` | Cria a nota de uma issue do GitLab no vault |
 | `gitlab-assist` | Operações gerais com issues do GitLab via `glab` |
+| `teams-assist` | Teams pelo Chrome do usuário: ler e buscar chats, agenda, transcrições; enviar e agendar com aprovação |
 
 As skills moram em `.claude/skills/` (onde o Claude Code as descobre) e estão espelhadas em
 `.agents/skills/` — um `SKILL.md` de 1 linha por skill, apontando para a versão real, só para
@@ -119,7 +120,7 @@ o Codex encontrá-las no local que ele procura. O conteúdo é o mesmo dos dois 
 ├── templates/                       # Templates do Templater
 ├── .claude/
 │   ├── settings.json                # Permissões de leitura (obsidian.exe, glab)
-│   └── skills/                      # As 5 skills da tabela acima (Claude Code)
+│   └── skills/                      # As 6 skills da tabela acima (Claude Code)
 └── .agents/
     └── skills/                      # Ponteiros para .claude/skills/ (Codex)
 ```

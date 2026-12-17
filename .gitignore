@@ -35,6 +35,7 @@ __pycache__/
 !/.agents/skills/gitlab-assist/
 !/.agents/skills/importar-issue-gitlab/
 !/.agents/skills/processar-inbox/
+!/.agents/skills/teams-assist/
 
 # Obsidian: só configuração, sem estado (workspace, bookmarks, graph) nem código de plugins
 !/.obsidian/
